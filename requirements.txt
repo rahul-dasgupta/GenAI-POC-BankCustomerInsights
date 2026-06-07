@@ -9,6 +9,7 @@ langchain-classic
 langchain-text-splitters
 pandas
 camelot-py
+pypdf
 opencv-python-headless
 chromadb
 jq
