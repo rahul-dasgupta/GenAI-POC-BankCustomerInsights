@@ -18,6 +18,7 @@ from langchain_openai import AzureChatOpenAI
 import io
 import tempfile
 
+azure_storage_key = os.environ["AZURE_STORAGE_ACCESS_KEY"]
 
 def build_qa_chain(pdf_file, json_file, embedding_deployment, embedding_model, embedding_endpoint, llm_deployment, llm_endpoint):
     table_docs = []
@@ -76,7 +77,7 @@ def build_qa_chain(pdf_file, json_file, embedding_deployment, embedding_model, e
 
     retriever = vectorstore.as_retriever(search_kwargs={"k": 10})
     llm = AzureChatOpenAI(
-        temperature=0,
+        #temperature=0,
         azure_deployment=llm_deployment,
         azure_endpoint=llm_endpoint
     )

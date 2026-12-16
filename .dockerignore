@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.streamlit/secrets.toml
+mamysshkeygen*
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+MyGenAIPOC_file.py
