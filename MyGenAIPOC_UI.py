@@ -47,20 +47,17 @@ if lookup and customer_id:
     st.session_state.pdf_file = pdf_file
     st.session_state.json_file = json_file
     if json_file:
-        openai_endpoint = require_env("OPENAI_ENDPOINT")
+        openai_base_url = require_env("OPENAI_BASE_URL")
         openai_deployment = require_env("OPENAI_DEPLOYMENT")
         openai_embedding_deployment = require_env("OPENAI_EMBEDDING_DEPLOYMENT")
-        openai_embedding_model = require_env("OPENAI_EMBEDDING_MODEL")
 
         # Each call to build_qa_chain now creates a new, isolated pipeline
         st.session_state.qa_chain = build_qa_chain(
             pdf_file=pdf_file,
             json_file=json_file,
             embedding_deployment=openai_embedding_deployment,
-            embedding_model=openai_embedding_model,
-            embedding_endpoint=openai_endpoint,
             llm_deployment=openai_deployment,
-            llm_endpoint=openai_endpoint
+            base_url=openai_base_url
         )
         st.session_state.chat_history = []
         st.success("Customer found. You can now ask questions.")

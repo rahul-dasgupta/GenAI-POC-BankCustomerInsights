@@ -12,15 +12,14 @@ from langchain_core.documents import Document
 from langchain_community.document_loaders import PyPDFLoader, JSONLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_classic.chains import RetrievalQA
-from langchain_openai import AzureOpenAIEmbeddings
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_community.vectorstores import Chroma
-from langchain_openai import AzureChatOpenAI
 import io
 import tempfile
 
 azure_storage_key = os.environ["AZURE_STORAGE_ACCESS_KEY"]
 
-def build_qa_chain(pdf_file, json_file, embedding_deployment, embedding_model, embedding_endpoint, llm_deployment, llm_endpoint):
+def build_qa_chain(pdf_file, json_file, embedding_deployment, llm_deployment, base_url):
     table_docs = []
     text_docs = []
     if pdf_file is not None:
@@ -58,10 +57,9 @@ def build_qa_chain(pdf_file, json_file, embedding_deployment, embedding_model, e
     )
     split_docs = splitter.split_documents(all_docs)
 
-    embeddings = AzureOpenAIEmbeddings(
-        azure_deployment=embedding_deployment,
-        model=embedding_model,
-        azure_endpoint=embedding_endpoint
+    embeddings = OpenAIEmbeddings(
+        model=embedding_deployment,
+        base_url=base_url
     )
     
     # ADDED: Create a unique name for the collection for this specific session
@@ -76,10 +74,10 @@ def build_qa_chain(pdf_file, json_file, embedding_deployment, embedding_model, e
     )
 
     retriever = vectorstore.as_retriever(search_kwargs={"k": 10})
-    llm = AzureChatOpenAI(
+    llm = ChatOpenAI(
         #temperature=0,
-        azure_deployment=llm_deployment,
-        azure_endpoint=llm_endpoint
+        model=llm_deployment,
+        base_url=base_url
     )
     qa_chain = RetrievalQA.from_chain_type(
         llm=llm,
