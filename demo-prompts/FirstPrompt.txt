@@ -1,5 +1,5 @@
 Give a very brief snapshot of the Customer which includes the following points, if data for them are available:
 - Customer ID, name and location (Country/State/City)
 - Relationship Status (Active/Inactive/Exited/Blacklisted etc.)
-- Relationship type - is it a burgundy/priority customer or a regular retail customer?
+- Relationship Tier - is it a burgundy/priority customer or a regular retail customer?
 - Types and counts of accounts/products that customer has with the bank
