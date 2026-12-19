@@ -16,6 +16,27 @@ def require_env(var_name):
         raise RuntimeError(f"Missing required environment variable: {var_name}")
     return value
 
+
+def load_system_prompt():
+    url = "https://mygenaipoc.blob.core.windows.net/mygenaipoc/SystemPrompt.txt"
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        prompt = response.text.strip()
+        if prompt:
+            return prompt
+    except requests.RequestException:
+        pass
+
+    st.warning("Could not load SystemPrompt.txt. Using the default instructions.")
+    return (
+        "You are a generative AI assistant at a bank. "
+        "Give insights to the user based on the customer information. "
+        "Never mention any bank's name in your answers. "
+        "If you don't have enough information, say 'I don't know'."
+    )
+
+
 st.title("Customer Insights GenAI Assistant")
 
 if 'qa_chain' not in st.session_state:
@@ -57,6 +78,7 @@ if lookup and customer_id:
             json_file=json_file,
             embedding_deployment=openai_embedding_deployment,
             llm_deployment=openai_deployment,
+            system_message=load_system_prompt(),
             base_url=openai_base_url
         )
         st.session_state.chat_history = []
@@ -69,21 +91,6 @@ if lookup and customer_id:
 if st.session_state.qa_chain:
     st.subheader(f"Customer ID: {st.session_state.customer_id}")
     if len(st.session_state.chat_history) == 0:
-        # First, send a 'system' message to set the context
-        system_prompt_url = "https://mygenaipoc.blob.core.windows.net/mygenaipoc/SystemPrompt.txt"
-        response = requests.get(system_prompt_url)
-        if response.status_code == 200:
-            system_message = response.text.strip()
-        else:
-            system_message = (
-                "You are a generative AI assistant at a bank. "
-                "Give insights to the user based on the customer information. "
-                "Never mention any bank's name in your answers. "
-                "If you don't have enough information, say 'I don't know'."
-            )
-        st.session_state.chat_history.append(("system", system_message))
-
-        # Then, send a 'user' message to request a snapshot
         # Fetch the first prompt from the provided URL
         first_prompt_url = "https://mygenaipoc.blob.core.windows.net/mygenaipoc/FirstPrompt.txt"
         response = requests.get(first_prompt_url)
@@ -107,9 +114,7 @@ if st.session_state.qa_chain:
 
     st.markdown("### Customer Insights")
     for idx, (sender, msg) in enumerate(st.session_state.chat_history):
-        if idx == 0 and sender == "assistant":
-            st.markdown(f"**Assistant:** {msg}")
-        elif sender == "user" and idx != 1:  # Skip displaying the first user message
+        if sender == "user" and idx != 0:  # Skip displaying the first user message
             st.markdown(f"**You:** {msg}")
         elif sender == "assistant":
             st.markdown(f"**Assistant:** {msg}")
