@@ -18,7 +18,7 @@ def require_env(var_name):
 
 
 def load_system_prompt():
-    url = "https://mygenaipoc.blob.core.windows.net/mygenaipoc/SystemPrompt.txt"
+    url = "https://mygenaipoc.blob.core.windows.net/public-prompts/SystemPrompt.txt"
     try:
         response = requests.get(url, timeout=10)
         response.raise_for_status()
@@ -92,7 +92,7 @@ if st.session_state.qa_chain:
     st.subheader(f"Customer ID: {st.session_state.customer_id}")
     if len(st.session_state.chat_history) == 0:
         # Fetch the first prompt from the provided URL
-        first_prompt_url = "https://mygenaipoc.blob.core.windows.net/mygenaipoc/FirstPrompt.txt"
+        first_prompt_url = "https://mygenaipoc.blob.core.windows.net/public-prompts/FirstPrompt.txt"
         response = requests.get(first_prompt_url)
         if response.status_code == 200:
             user_message = response.text.strip()
